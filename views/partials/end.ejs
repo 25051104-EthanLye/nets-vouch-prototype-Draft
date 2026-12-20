@@ -1,0 +1,17 @@
+</main>
+<% if (locals.merchantNav) { %>
+<nav class="navigation" aria-label="Merchant navigation">
+<a href="/merchant" <%- active === 'overview' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+<a href="/merchant/offer" <%- active === 'offer' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg>My offer</a>
+<a href="/merchant/history" <%- active === 'history' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>History</a>
+<a href="/merchant/settings" <%- active === 'settings' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg>Settings</a>
+</nav>
+<% } else { %>
+<nav class="navigation" aria-label="Primary navigation">
+<a href="/home" <%- active === 'home' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+<a href="/scan" <%- active === 'scan' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M8 12h8"/></svg>Scan</a>
+<a href="/profile/activity" <%- active === 'activity' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activity</a>
+<a href="/profile" <%- active === 'profile' ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>Profile</a>
+</nav>
+<% } %><span class="home-indicator" aria-hidden="true"></span></section></div></div>
+<p class="stage-caption">Open House demo · Merchant offers &amp; payments simulated</p></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/js/script.js"></script></body></html>

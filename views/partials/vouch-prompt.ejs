@@ -1,0 +1,8 @@
+<% var tagEmoji = { 'worth-it': '💰', 'tasty': '😋', 'hidden-gem': '💎', 'would-return': '🔁' }; %>
+<section class="vouch-prompt vouch-prompt--inline" aria-labelledby="vouch-prompt-title">
+<form method="POST" action="/vouch/<%= transaction.id %>" class="tag-form" data-single-submit>
+<input type="hidden" name="action" value="create"><fieldset><legend><span id="vouch-prompt-title" class="vouch-prompt-title">Enjoyed this place?</span> <span class="vouch-prompt-opt">Optional</span></legend><div class="tag-grid">
+<% vouchTags.forEach(function(tag) { %><label><input type="radio" name="tag" value="<%= tag.id %>"><span><i aria-hidden="true">✓</i><% if (tagEmoji[tag.id]) { %><b class="tag-emoji" aria-hidden="true"><%= tagEmoji[tag.id] %></b><% } %><em class="tag-text"><%= tag.label %></em></span></label><% }); %>
+</div></fieldset><button class="button" type="submit">Vouch this spot</button></form>
+<form method="POST" action="/vouch/<%= transaction.id %>" data-single-submit><input type="hidden" name="action" value="skip"><input type="hidden" name="next" value="scan"><button class="text-button" type="submit">Skip and scan <%= transaction.merchantName %> again</button></form>
+</section>

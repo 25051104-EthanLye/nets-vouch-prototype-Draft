@@ -1,0 +1,13 @@
+<%- include('partials/start', { title: 'Demo controls' }) %>
+<a class="back" href="/profile">← Profile</a><p class="eyebrow">Open House helper</p><h1>Demo controls</h1><p>Controls for student helpers are kept separate from Jia's profile.</p><p>To demo Shared Vouch: pay and share as Jia, switch to her friend to claim and pay, then switch back to Jia to collect her Vouch Credit.</p>
+<section class="card">
+<p class="eyebrow">Acting as</p><h2><%= user.fullName %></h2>
+<form method="POST" action="/demo/identity" class="merchant-picker">
+<label class="field">Switch identity<select name="userId"><% Object.keys(identities).forEach(function(id) { %><option value="<%= id %>" <%= user.id === id ? 'selected' : '' %>><%= identities[id].fullName %></option><% }); %></select></label>
+<button class="text-button" type="submit">Switch</button>
+</form>
+<small>Switching keeps Jia's and her friend's payments and credits in separate profiles on this browser.</small>
+</section>
+<a class="button" href="/merchant">Merchant view</a>
+<section class="admin-zone"><p class="eyebrow">Admin · affects everyone</p><p>Reset clears all active visitor sessions and live demo data.</p><%- include('partials/reset-demo') %></section>
+<%- include('partials/end', { active: '' }) %>

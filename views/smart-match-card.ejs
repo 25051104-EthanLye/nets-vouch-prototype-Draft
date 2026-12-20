@@ -1,0 +1,139 @@
+<% var display = locals.resultDisplay || {}; %>
+<%
+// The explanation line is shown only when it says something specific (a declared diet, Google's own type, a
+// mood match). The generic "a X nearby" fallback is dropped; the search method is shown in the Why line.
+var whyText = locals.matchExplanationGeneric ? '' : (locals.matchExplanation || '');
+// A generic explanation is replaced (for a live result) by the honest search statement.
+if (!whyText && locals.searchLabel) {
+  var whyCat = String(recommendation.categoryLabel || 'place');
+  var whyDist = display.distanceText ? String(display.distanceText).replace(/\s*away$/, '') : '';
+  // What was found, never a claim that nothing closer exists.
+  // The distance is already in the header, so the sentence stays short.
+  whyText = searchLabel.closest + ' \u2014 a ' + whyCat + (whyDist ? '' : ' near you') + '.';
+}
+var looking = locals.lookingFor || null;
+var preferenceDistanceText = display.distanceText || '';
+if (!display.liveGoogle) preferenceDistanceText = preferenceDistanceText.replace(/\s+away$/, ' walk');
+%>
+<article class="match-card reveal" data-merchant-id="<%= recommendation.id %>">
+<div class="match-copy">
+<div class="result-head">
+<div class="result-photo is-empty"<% if (display.photoLazy) { %> data-photo-lazy="/smart-match/photo-info/<%= encodeURIComponent(recommendation.id) %>" data-photo-alt="<%= recommendation.merchantName %> (photo from Google Maps)"<% } %>>
+<span class="result-photo-fallback" aria-hidden="true"><%= recommendation.merchantName.charAt(0) %></span>
+</div>
+<div class="result-info">
+<h2 title="<%= recommendation.merchantName %>"><%= recommendationAccepted ? 'Heading to ' + recommendation.merchantName + '?' : recommendation.merchantName %></h2>
+<% var metaLead = recommendation.parentVenueName || recommendation.categoryLabel || ''; %>
+<p class="result-meta"><% if (metaLead) { %><span class="result-lead"><%= metaLead %></span><% } %><span class="result-distance"><%= display.distanceText %></span></p>
+<% var hasTags = display.demoVouches || display.dietary || (dietaryTagLabel && dietaryTagLabel !== 'Halal') || display.priceNote || locationNotice; %>
+<% if (hasTags) { %><p class="result-tags"><% if (display.demoVouches) { %><span class="result-vouches" data-demo-sample="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.3 3 3 6-6.3"/></svg><%= display.demoVouches %> Vouches</span><% } %><% if (display.dietary) { %><span class="diet-tag diet-tag--<%= display.dietary.tone %>"><%= display.dietary.label %></span><% } %><% if (dietaryTagLabel && dietaryTagLabel !== 'Halal') { %><span class="match-diet"><%= dietaryTagLabel %></span><% } %><% if (display.priceNote) { %><span class="result-chip"><%= display.priceNote %></span><% } %><% if (locationNotice) { %><span class="result-chip">Using demo location</span><% } %></p><% } %>
+</div>
+</div>
+<% if (display.photoLazy) { %><p class="result-photo-credit" data-photo-credit hidden></p><% } %>
+<% if (recommendation.itemName) { %>
+<p class="result-facts"><span class="result-dish"><span class="result-dish-name">Try: <%= recommendation.itemName %></span><% if (recommendation.price !== null) { %><span class="result-dish-price">$<%= recommendation.price.toFixed(2) %></span><% } %></span></p>
+<% } %>
+<% if (display.liveGoogle) { %>
+<% if (display.googleMap) { %><div class="google-map-wrap">
+<div class="google-map" role="img" aria-label="Map showing <%= recommendation.merchantName %>" data-map-key="<%= display.googleMap.key %>" data-lat="<%= display.googleMap.lat %>" data-lng="<%= display.googleMap.lng %>" data-name="<%= recommendation.merchantName %>"></div>
+<div class="map-zoom-controls" aria-label="Map zoom controls">
+<button type="button" data-map-zoom-out aria-label="Zoom out map">−</button>
+<button type="button" data-map-zoom-in aria-label="Zoom in map">+</button>
+</div>
+<p class="result-address map-address"><%= display.shortAddress %></p>
+<% if (display.walking) { %><a class="result-directions map-directions" href="<%= display.walking.mapsUrl %>" target="_blank" rel="noopener noreferrer" aria-label="Directions to <%= recommendation.merchantName %> on Google Maps (opens in a new tab)">Directions <span aria-hidden="true">↗</span></a><% } %>
+<p class="google-result-note google-map-fallback" data-map-fallback hidden>Map unavailable right now. The address and Directions link still work.</p>
+</div><% } else { %><div class="result-where">
+<p class="result-address"><%= display.shortAddress %></p>
+<% if (display.walking) { %><a class="result-directions" href="<%= display.walking.mapsUrl %>" target="_blank" rel="noopener noreferrer" aria-label="Directions to <%= recommendation.merchantName %> on Google Maps (opens in a new tab)">Directions <span aria-hidden="true">↗</span></a><% } %>
+</div>
+<span class="google-attribution" translate="no">Google Maps</span><% } %>
+<div class="result-location-card">
+<p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span><small>Address</small><strong><%= display.shortAddress || recommendation.address || 'Address unavailable' %></strong></span></p>
+<p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><small>Estimated distance</small><strong><%= display.distanceText || 'Unavailable' %></strong></span></p>
+</div>
+<% } else if (recommendation.coordinates) { %>
+<div class="match-map-wrap">
+<div class="match-map" data-lat="<%= recommendation.coordinates.latitude %>" data-lng="<%= recommendation.coordinates.longitude %>" data-name="<%= recommendation.merchantName %>" data-address="<%= recommendation.address || '' %>"></div>
+<div class="map-zoom-controls" aria-label="Map zoom controls">
+<button type="button" data-map-zoom-out aria-label="Zoom out map">−</button>
+<button type="button" data-map-zoom-in aria-label="Zoom in map">+</button>
+</div>
+<% if (display.walking) { %><a class="match-map-open" href="<%= display.walking.mapsUrl %>" target="_blank" rel="noopener noreferrer"><span class="match-map-hint">Open in Google Maps<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="visually-hidden"> - walking directions to <%= recommendation.merchantName %></span></a><% } %>
+</div>
+<div class="result-location-card">
+<p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span><small>Address</small><strong><%= recommendation.address || 'Address unavailable' %></strong></span></p>
+<p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><small>Estimated distance</small><strong><%= display.distanceText || 'Unavailable' %></strong></span></p>
+</div>
+<% } %>
+<% if (locals.autoFallback) { %><div class="demo-merchant-label" role="status"><p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg><span><strong>Demo merchant — live nearby results are unavailable</strong><small>Fictional, not a real place.<% if (locals.autoFallbackReason) { %> <span class="fallback-reason"><%= autoFallbackReason %></span><% } %></small></span></p><div class="demo-status-actions"><button class="text-button" type="button" data-use-live-merchants>Retry live search</button><% if (locals.canBroaden) { %><button class="text-button" type="button" data-broaden-search>Search broader</button><% } %></div></div>
+<% } else if (locals.demoMerchants) { %><div class="demo-merchant-label" role="status"><p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg><span><strong>Demo merchant (fictional)</strong><small>Not a real place near you.</small></span></p><div class="demo-status-actions"><button class="text-button" type="button" data-use-live-merchants>Back to live search</button></div></div><% } %>
+<% if (whyText || looking) { %><section class="result-preferences" aria-label="Your preferences">
+<header><span class="preferences-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><h3>Your Preferences</h3></header>
+<% if (looking) { %><p class="result-looking" data-looking-for>Looking for: <strong><%= looking.label %></strong><% if (looking.avoiding) { %> · <span class="looking-avoiding">avoiding <%= looking.avoiding.replace(/^avoiding\s*/, '') %> <span class="looking-note">(menus not checked)</span></span><% } %><% if (profile && !recommendationAccepted) { %> · <button class="looking-edit" type="button" data-edit-craving>Edit</button><% } %></p><% } %>
+<div class="preference-chips">
+<% if (profile && profile.dietaryPreference && profile.dietaryPreference !== 'none') { %><span class="preference-chip"><span aria-hidden="true">✓</span><%= dietaryLabel %></span><% } %>
+<% if (profile && budgetActive) { %><span class="preference-chip"><span aria-hidden="true">$</span>Under $<%= Number(profile.budget).toFixed(0) %> budget</span><% } %>
+<% if (preferenceDistanceText) { %><span class="preference-chip"><span aria-hidden="true">◷</span><%= preferenceDistanceText %></span><% } %>
+<% if (campaign) { %><span class="preference-chip"><span aria-hidden="true">◇</span>Vouch Credit active</span><% } %>
+</div>
+<% if (whyText) { %><p class="result-why"><span class="result-why-label">Why this match</span><span class="result-why-text" title="<%= whyText %>"><%= whyText %></span></p><% } %>
+</section><% } %>
+<% if (display.dietary) { %><p class="result-diet-note"><%= display.dietary.note %></p><% } %>
+<% if (campaign && dailyRewardEarned) { %><p class="reward earned">Today's <%= rewardCreditText(campaign.rewardAmount, campaign.rewardLabel) %> earned ✓<small>You can still use your available <%= recommendation.merchantName %> Vouch Credit.</small></p><% } else if (campaign) { %>
+<div class="reward-terms reward">
+  <span class="reward" hidden></span>
+  <span class="reward-ticket-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4Z"/><path d="M13 7v2m0 3v2m0 3v1"/></svg>NETS Vouch Reward</span>
+  <span class="reward-main">Earn $<%= campaign.rewardAmount.toFixed(2) %> Vouch Credit</span>
+  <small>Spend $<%= campaign.minimumEligibleSpend.toFixed(2) %>+ · Pay with NETS</small>
+  <details class="offer-terms">
+    <summary>Offer terms <span aria-hidden="true">›</span></summary>
+    <div class="offer-terms-body">
+      <p><strong>Frequency</strong><br>Once daily</p>
+      <p><strong>Minimum spend</strong><br>$<%= campaign.minimumEligibleSpend.toFixed(2) %></p>
+      <p><strong>Payment method</strong><br>NETS</p>
+      <p><strong>Where to use it</strong><br><%= recommendation.merchantName %></p>
+    </div>
+  </details>
+  <small class="visually-hidden">Once daily · Spend $<%= campaign.minimumEligibleSpend.toFixed(2) %>+ · Pay with NETS · Credit usable only at <%= recommendation.merchantName %>.</small>
+</div><% } else if (locals.offerMissing) { %><p class="reward reward--ended" role="status" data-no-reward-offer>No reward offer available right now. You can still choose this spot.</p><% } else { %><p class="reward reward--ended" role="status">This offer has ended. Choose another spot.</p><% } %>
+<% if ((campaign || locals.offerMissing) && !recommendationAccepted) { %><form method="POST" action="/recommendation/accept" data-single-submit><input type="hidden" name="merchantId" value="<%= recommendation.id %>"><button class="button" type="submit">Choose this</button></form><% } %>
+<% if ((campaign || locals.offerMissing) && recommendationAccepted) { %><a class="button" href="/scan">Scan when you arrive</a><% } %>
+<div class="result-secondary">
+<details class="feedback sheet-host" id="feedback">
+<summary class="sheet-trigger"><%= recommendationAccepted ? 'Changed your mind?' : 'Not for me' %></summary>
+<div class="result-sheet">
+<span class="result-sheet-backdrop" data-sheet-backdrop></span>
+<div class="result-sheet-panel feedback-sheet" role="group" aria-label="What didn't fit about this match">
+<div class="result-sheet-head"><h3>What didn't fit?</h3><button class="sheet-close" type="button" data-sheet-close>Close</button></div>
+<form method="POST" action="/recommendation/reject" data-feedback>
+<input type="hidden" name="merchantId" value="<%= recommendation.id %>">
+<% rejectionReasons.forEach(function(reason) { %><button type="submit" name="reason" value="<%= reason.id %>"><%= reason.label %><span aria-hidden="true">→</span></button><% }); %>
+</form>
+</div></div>
+</details>
+<% if (profile) { %>
+<details class="refine-prefs sheet-host" id="refine">
+<summary class="sheet-trigger sheet-trigger--quiet"><span class="refine-edit">Edit filters</span></summary>
+<div class="result-sheet">
+<span class="result-sheet-backdrop" data-sheet-backdrop></span>
+<div class="result-sheet-panel refine-sheet" role="group" aria-label="Edit Smart Match filters">
+<div class="result-sheet-head"><h3>Edit filters</h3><button class="sheet-close" type="button" data-sheet-close>Close</button></div>
+<p class="refine-chips"><span class="refine-chip"><%= dietaryLabel %></span><% if (profile.moodCuisine && profile.moodCuisine !== 'any') { %><span class="refine-chip">Mood: <%= moodCuisineLabel %></span><% } %><% if (showBudget && budgetActive) { %><span class="refine-chip">≤ $<%= profile.budget %></span><% } %><span class="refine-chip"><%= distanceAutomatic ? 'Up to 10,000 m' : distanceLimitMetres.toLocaleString('en-US') + ' m' %></span></p>
+<% if (keepDishNote) { %><form method="POST" action="/recommendation/broaden" class="keep-dish-note"><p class="field-hint">Still looking for <%= keepDishNote %>, as you asked. Want a different kind of food instead?</p><button class="text-button" type="submit">Search broader nearby food</button></form>
+<% } %><form method="POST" action="/profile" class="form-stack">
+<label class="field">Craving<input name="craving" type="text" placeholder="e.g. chicken rice, something light…" maxlength="100" autocomplete="off" value="<%= profile.craving || '' %>"></label>
+<p class="field-hint">Dietary: <strong><%= dietaryLabel %></strong> · <a href="/profile/dietary">Change in Profile</a></p>
+<div class="field"><span class="field-label">Mood today</span><div class="mood-grid"><% moodCuisineOptions.forEach(function(opt) { %><label class="mood-chip"><input type="radio" name="moodCuisine" value="<%= opt.value %>" <%= opt.value === (profile.moodCuisine || 'any') ? 'checked' : '' %>><span><%= opt.label %></span></label><% }); %></div></div>
+<% if (showBudget) { %><label class="field">Budget (max $, optional)<input name="budget" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="No budget limit" value="<%= budgetActive ? profile.budget : '' %>"></label>
+<input type="hidden" name="includeUnknownPrice" value=""><label class="check-field"><input type="checkbox" name="includeUnknownPrice" value="on" <%= profile.includeUnknownPrice ? 'checked' : '' %>> Include places with unknown prices</label><% } %>
+<label class="field">Maximum distance (m)<input id="match-distance" name="maxDistanceMetres" type="number" inputmode="numeric" min="100" max="10000" step="50" list="distance-presets" placeholder="Automatic (up to 10,000 m)" value="<%= distanceAutomatic ? '' : distanceLimitMetres %>"></label>
+<datalist id="distance-presets"><option value="500"><option value="1000"><option value="2000"><option value="5000"></datalist>
+<input type="hidden" name="notifications" value="<%= profile.notifications ? 'on' : '' %>">
+<button class="button" type="submit">Apply &amp; find new match</button>
+</form>
+</div></div>
+</details>
+<% } %>
+</div>
+</div></article>

@@ -1,0 +1,21 @@
+<%- include('partials/start', { title: 'Payment complete' }) %>
+<% var vouchOpen = canVouch && transaction.vouchDecision === 'pending'; %>
+<section class="rc">
+<div class="confirmation-toast" role="status" aria-live="polite"><%= transaction.merchantCreditUsed > 0 ? 'Voucher Applied &amp; Payment Confirmed' : 'Payment Confirmed' %></div>
+<header class="rc-band"><span class="rc-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><polyline points="5 12.5 10 17.5 19 7.5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="rc-band-text"><h1 class="rc-title">Payment complete</h1><p class="rc-sim">Simulated payment</p></div></header>
+<div class="rc-body">
+<span class="scan-merchant-mono rc-avatar" aria-hidden="true"><%= Array.from(transaction.merchantName)[0] || '' %></span>
+<p class="rc-name"><%= transaction.merchantName %></p>
+<p class="rc-amount"><span class="visually-hidden">Paid with NETS </span>$<%= transaction.netsPaid.toFixed(2) %></p>
+<p class="rc-when"><%= transaction.date %> · <%= transaction.time %></p>
+<% if (transaction.merchantRewardEarned > 0) { %>
+<div class="rc-credit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><p><span class="rc-credit-main"><strong>+$<%= Number(transaction.merchantRewardEarned).toFixed(2) %></strong> <%= String(rewardCreditText(transaction.merchantRewardEarned, transaction.rewardLabel)).replace(/^\$[0-9]+(\.[0-9]+)?\s*/, '') %> earned</span><small>Added to your balance · usable only at <%= transaction.merchantName %></small></p></div>
+<% } %>
+</div>
+<div class="rc-tear" aria-hidden="true"></div>
+<div class="rc-foot">
+<% if (vouchOpen) { %><%- include('partials/vouch-prompt', { transaction: transaction, vouchTags: vouchTags }) %>
+<% } else { %><form method="POST" action="/transactions/<%= transaction.id %>/done"><input type="hidden" name="next" value="scan"><button class="button" type="submit">Scan <%= transaction.merchantName %> again</button></form><% } %>
+</div>
+</section>
+<%- include('partials/end', { active: 'scan' }) %>
